@@ -13,10 +13,10 @@ FreeDocStore is Zensical-only for now:
 
 ## Endpoint
 
-Development/first deploy:
+Current deployed endpoint:
 
 ```bash
-https://freedocstore-mcp.<account>.workers.dev/mcp
+https://freedocstore-mcp.serge-the-dev.workers.dev/mcp
 ```
 
 Production target once the domain is attached:
@@ -34,13 +34,14 @@ codex mcp add freedocstore --url https://mcp.freedocstore.online/mcp
 or:
 
 ```bash
-claude mcp add freedocstore -- npx mcp-remote https://mcp.freedocstore.online/mcp
+claude mcp add freedocstore -- npx mcp-remote https://freedocstore-mcp.serge-the-dev.workers.dev/mcp
 ```
 
 ## Tools
 
 | Tool | Auth | Description |
 | --- | --- | --- |
+| `whoami` | GitHub OAuth | Show the signed-in account |
 | `platform_guide` | none | FreeDocStore rules and Zensical publishing contract |
 | `list_knowledge_bases` | none | Read the public registry |
 | `knowledge_base_info` | none | Show repo, Cloudflare project, URLs, custom domains |
@@ -50,7 +51,25 @@ claude mcp add freedocstore -- npx mcp-remote https://mcp.freedocstore.online/mc
 | `deploy_status` | none | Last GitHub Actions runs for a KB repo |
 | `publish_plan` | none | Turn a prompt/topic into a repo, Zensical, Cloudflare, and domain plan |
 
-Write tools will come next after the auth boundary is in place:
+OAuth sign-in is GitHub-based and uses the same remote MCP flow as the other stores:
+
+```bash
+claude mcp add freedocstore -- npx mcp-remote https://freedocstore-mcp.serge-the-dev.workers.dev/mcp
+```
+
+The Worker requires:
+
+- `OAUTH_KV`
+- `GITHUB_CLIENT_ID`
+- `GITHUB_CLIENT_SECRET`
+
+The GitHub OAuth callback URL is:
+
+```text
+https://freedocstore-mcp.serge-the-dev.workers.dev/callback
+```
+
+Write tools come next after the signed-in account can be mapped to repo ownership:
 
 - `create_knowledge_base`
 - `update_files`

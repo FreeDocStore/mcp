@@ -10,6 +10,10 @@ REGISTRY_URL = "https://freedocstore.pages.dev/registry.json"
 GITHUB_ORG = "FreeDocStore"
 PLATFORM_REPO = "platform"
 DEFAULT_DOMAIN = "pages.dev"
+# GitHub OAuth app client id. Callback URL:
+# https://freedocstore-mcp.serge-the-dev.workers.dev/callback
+# Secret:
+# GITHUB_CLIENT_SECRET
 
 # Intended production route once freedocstore.online is attached to Cloudflare:
 # [[routes]]
@@ -20,6 +24,10 @@ DEFAULT_DOMAIN = "pages.dev"
 bindings = [
   { name = "MCP_OBJECT", class_name = "FreeDocStoreMcp" }
 ]
+
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "830d2d4668b745238b58a10dea5f0163"
 
 [[migrations]]
 tag = "v1"

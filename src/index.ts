@@ -1,6 +1,8 @@
+import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { McpAgent } from "agents/mcp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { AuthHandler } from "./auth-handler.js";
 import {
   findKnowledgeBase,
   getDeployStatus,
@@ -17,9 +19,22 @@ interface Env {
   PLATFORM_REPO: string;
   DEFAULT_DOMAIN: string;
   MCP_OBJECT: DurableObjectNamespace;
+  OAUTH_KV: KVNamespace;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
 }
 
 const txt = (text: string) => ({ content: [{ type: "text" as const, text }] });
+
+interface McpProps extends Record<string, unknown> {
+  userId?: string;
+  provider?: string;
+  login?: string;
+  name?: string;
+  avatarUrl?: string;
+  githubUrl?: string;
+  scopes?: string[];
+}
 
 function slugify(input: string): string {
   return input
@@ -50,13 +65,30 @@ function renderKb(kb: KnowledgeBase): string {
   ].filter(Boolean).join("\n");
 }
 
-export class FreeDocStoreMcp extends McpAgent<Env> {
+export class FreeDocStoreMcp extends McpAgent<Env, unknown, McpProps> {
   server = new McpServer({
     name: "FreeDocStore",
-    version: "0.1.0",
+    version: "0.2.0",
   });
 
+  declare props: McpProps;
+
   async init() {
+    this.server.tool(
+      "whoami",
+      "Show the authenticated FreeDocStore MCP account.",
+      {},
+      async () => txt(JSON.stringify({
+        authenticated: Boolean(this.props?.userId),
+        userId: this.props?.userId ?? null,
+        provider: this.props?.provider ?? null,
+        login: this.props?.login ?? null,
+        name: this.props?.name ?? null,
+        githubUrl: this.props?.githubUrl ?? null,
+        scopes: this.props?.scopes ?? [],
+      }, null, 2)),
+    );
+
     this.server.tool(
       "platform_guide",
       "Read the FreeDocStore publishing contract and current launch constraints.",
@@ -270,7 +302,7 @@ export default {
         [
           "FreeDocStore MCP Server",
           "",
-          "Connect: npx mcp-remote https://mcp.freedocstore.online/mcp",
+          "Connect: npx mcp-remote https://freedocstore-mcp.serge-the-dev.workers.dev/mcp",
           "",
           "Zensical-only knowledge base publishing:",
           "- one GitHub repo per KB",
@@ -279,12 +311,26 @@ export default {
           "- Cloudflare Pages project per KB",
           "- custom domains per KB",
           "",
-          "Tools: platform_guide, list_knowledge_bases, knowledge_base_info, check_zensical_repo, list_files, read_file, deploy_status, publish_plan",
+          "Tools: whoami, platform_guide, list_knowledge_bases, knowledge_base_info, check_zensical_repo, list_files, read_file, deploy_status, publish_plan",
+          "",
+          "Auth: OAuth 2.1 via GitHub sign-in when connected through mcp-remote or Claude.",
         ].join("\n"),
         { headers: { "content-type": "text/plain; charset=utf-8" } },
       );
     }
 
-    return FreeDocStoreMcp.serve("/mcp").fetch(request, env, ctx);
+    return oauthProvider.fetch(request, env, ctx);
   },
 };
+
+const oauthProvider = new OAuthProvider({
+  apiRoute: "/mcp",
+  apiHandler: FreeDocStoreMcp.serve("/mcp"),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  defaultHandler: AuthHandler as any,
+  authorizeEndpoint: "/authorize",
+  tokenEndpoint: "/token",
+  clientRegistrationEndpoint: "/register",
+  scopesSupported: ["read", "write"],
+  accessTokenTTL: 86_400,
+});
