@@ -19,7 +19,13 @@ interface GitHubUser {
 const app = new Hono<{ Bindings: Bindings }>();
 
 app.get("/authorize", async (c) => {
-  const oauthReqInfo = await c.env.OAUTH_PROVIDER.parseAuthRequest(c.req.raw);
+  let oauthReqInfo: AuthRequest;
+  try {
+    oauthReqInfo = await c.env.OAUTH_PROVIDER.parseAuthRequest(c.req.raw);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid OAuth request";
+    return c.text(message, 400);
+  }
   if (!oauthReqInfo.clientId) return c.text("Invalid OAuth request", 400);
   if (!c.env.GITHUB_CLIENT_ID) return c.text("GitHub OAuth is not configured", 503);
 
