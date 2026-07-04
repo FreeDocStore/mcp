@@ -1,0 +1,26 @@
+name = "freedocstore-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-03-17"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+PUBLIC_BASE_URL = "https://freedocstore.pages.dev"
+REGISTRY_URL = "https://freedocstore.pages.dev/registry.json"
+GITHUB_ORG = "FreeDocStore"
+PLATFORM_REPO = "platform"
+DEFAULT_DOMAIN = "pages.dev"
+
+# Intended production route once freedocstore.online is attached to Cloudflare:
+# [[routes]]
+# pattern = "mcp.freedocstore.online/*"
+# zone_name = "freedocstore.online"
+
+[durable_objects]
+bindings = [
+  { name = "MCP_OBJECT", class_name = "FreeDocStoreMcp" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FreeDocStoreMcp"]
