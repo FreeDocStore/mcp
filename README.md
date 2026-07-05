@@ -2,6 +2,12 @@
 
 Remote MCP server for agents that publish and maintain FreeDocStore knowledge bases.
 
+Canonical source has moved to `workers/mcp/` in the platform monorepo:
+<https://github.com/FreeDocStore/platform/tree/main/workers/mcp>.
+
+This repository is kept only as the original deployment history until the platform
+monorepo has the Cloudflare Worker secrets required for direct deploys.
+
 FreeDocStore is Zensical-only for now:
 
 - one GitHub repo per KB
